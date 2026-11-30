@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import './styles/store.css';
+@import './styles/admin.css';
+
+@theme {
+  --font-sans: 'Cairo', 'Segoe UI', system-ui, sans-serif;
+  --color-najd-bg: #FAF6F1;
+  --color-najd-surface: #FFFFFF;
+  --color-najd-soft: #F4ECE2;
+  --color-najd-gold: #8B5E3C;
+  --color-najd-gold-dark: #6B4427;
+  --color-najd-champagne: #D4AF6A;
+  --color-najd-espresso: #231811;
+  --color-najd-text: #2C1E14;
+  --color-najd-muted: #7A6352;
+}
+
+/* ضمان التوافق العام مع React */
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* تمرير مخصص أنيق */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #F4ECE2;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 94, 60, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 94, 60, 0.6);
+}
