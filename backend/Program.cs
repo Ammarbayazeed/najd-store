@@ -11,12 +11,25 @@ using AtourNajd.API.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // ===== Serilog Logging =====
-Log.Logger = new LoggerConfiguration()
-    .ReadFrom.Configuration(builder.Configuration)
-    .WriteTo.Console()
-    .WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day)
-    .CreateLogger();
-builder.Host.UseSerilog();
+try
+{
+    Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "logs"));
+}
+catch { }
+
+try
+{
+    Log.Logger = new LoggerConfiguration()
+        .MinimumLevel.Information()
+        .WriteTo.Console()
+        .WriteTo.File(Path.Combine(AppContext.BaseDirectory, "logs", "log-.txt"), rollingInterval: RollingInterval.Day)
+        .CreateLogger();
+    builder.Host.UseSerilog();
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Serilog init warning: {ex.Message}");
+}
 
 // ===== قاعدة البيانات =====
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -133,22 +146,41 @@ app.MapGet("/api/health", () => Results.Ok(new
     time = DateTime.UtcNow 
 }));
 
+// نقطة تهيئة قاعدة البيانات عند الحاجة للفحص
+app.MapGet("/api/setup-database", async (AppDbContext db) =>
+{
+    try
+    {
+        await db.Database.MigrateAsync();
+        await DbSeeder.SeedAsync(db);
+        return Results.Ok(new { success = true, message = "تم ترحيل وتهيئة قاعدة البيانات بنجاح!" });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem(detail: ex.Message, title: "خطأ في الاتصال بقاعدة البيانات");
+    }
+});
+
 app.MapControllers();
 app.MapFallbackToFile("index.html");
 
-// ===== تهيئة قاعدة البيانات =====
-try
+// ===== تشغيل تهيئة قاعدة البيانات في الخلفية بدون حظر بدء تشغيل السيرفر =====
+_ = Task.Run(async () =>
 {
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    Log.Information("Applying migrations to database...");
-    await db.Database.MigrateAsync();
-    await DbSeeder.SeedAsync(db);
-    Log.Information("Database migrated and seeded successfully.");
-}
-catch (Exception ex)
-{
-    Log.Error(ex, "An error occurred during database migration/seeding.");
-}
+    try
+    {
+        await Task.Delay(2000);
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Log.Information("Applying migrations to database...");
+        await db.Database.MigrateAsync();
+        await DbSeeder.SeedAsync(db);
+        Log.Information("Database migrated and seeded successfully.");
+    }
+    catch (Exception ex)
+    {
+        Log.Error(ex, "An error occurred during database migration/seeding.");
+    }
+});
 
 app.Run();
