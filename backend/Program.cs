@@ -137,11 +137,18 @@ app.MapControllers();
 app.MapFallbackToFile("index.html");
 
 // ===== تهيئة قاعدة البيانات =====
-using (var scope = app.Services.CreateScope())
+try
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    Log.Information("Applying migrations to database...");
     await db.Database.MigrateAsync();
     await DbSeeder.SeedAsync(db);
+    Log.Information("Database migrated and seeded successfully.");
+}
+catch (Exception ex)
+{
+    Log.Error(ex, "An error occurred during database migration/seeding.");
 }
 
 app.Run();
