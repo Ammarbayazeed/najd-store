@@ -161,6 +161,7 @@ app.MapGet("/api/setup-database", async (AppDbContext db) =>
     }
 });
 
+app.MapGet("/", () => Results.Redirect("/swagger"));
 app.MapControllers();
 app.MapFallbackToFile("index.html");
 
