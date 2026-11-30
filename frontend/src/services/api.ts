@@ -1,10 +1,11 @@
 import axios from 'axios';
 
-// دعم متغيرات البيئة السحابية (Vercel / Netlify / Render)
-// إذا كان هناك متغير بيئة VITE_API_URL نستخدمه، وإلا نستخدم الوضع الافتراضي المحلي
-export const BASE_SERVER_URL =
-  (import.meta.env.VITE_API_URL as string | undefined) ||
-  (typeof window !== 'undefined' && window.location.port === '5184' ? '' : 'http://localhost:5184');
+// دعم متغيرات البيئة السحابية (Vercel / Netlify / Render / MonsterASP)
+// معالجة الرابط بمرونة بحيث يقبل الرابط سواء انتهى بـ /api أو بدونها
+const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+export const BASE_SERVER_URL = envUrl 
+  ? envUrl.replace(/\/api\/?$/i, '').replace(/\/+$/, '')
+  : (typeof window !== 'undefined' && window.location.port === '5184' ? '' : 'http://localhost:5184');
 
 export const API_BASE_URL = `${BASE_SERVER_URL}/api`;
 

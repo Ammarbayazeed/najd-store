@@ -111,21 +111,28 @@ var app = builder.Build();
 // ===== Middleware Pipeline =====
 app.UseMiddleware<ErrorHandlingMiddleware>();
 
-if (app.Environment.IsDevelopment())
+// Swagger متاح دائماً لتسهيل فحص الـ API عند النشر
+app.UseSwagger();
+app.UseSwaggerUI(c =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "عطور نجد API v1");
-        c.RoutePrefix = "swagger";
-    });
-}
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "عطور نجد API v1");
+    c.RoutePrefix = "swagger";
+});
 
 app.UseCors("AllowFrontend");
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+
+// نقطة فحص سريعة للحالة (Health Check)
+app.MapGet("/api/health", () => Results.Ok(new 
+{ 
+    status = "healthy", 
+    store = "عطور نجد", 
+    time = DateTime.UtcNow 
+}));
+
 app.MapControllers();
 app.MapFallbackToFile("index.html");
 
