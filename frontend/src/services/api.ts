@@ -1,11 +1,10 @@
 import axios from 'axios';
 
-// دعم متغيرات البيئة السحابية (Vercel / Netlify / Render / MonsterASP)
-// معالجة الرابط بمرونة بحيث يقبل الرابط سواء انتهى بـ /api أو بدونها
+// دعم متغيرات البيئة السحابية والبروكسي العكسي (Vercel / Netlify / MonsterASP)
 const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
 export const BASE_SERVER_URL = envUrl 
   ? envUrl.replace(/\/api\/?$/i, '').replace(/\/+$/, '')
-  : (typeof window !== 'undefined' && window.location.port === '5184' ? '' : 'http://localhost:5184');
+  : (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' ? '' : 'http://localhost:5184');
 
 export const API_BASE_URL = `${BASE_SERVER_URL}/api`;
 

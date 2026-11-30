@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/api/:match*",
+      "destination": "http://atour-najd-api.runasp.net/api/:match*"
+    },
+    {
+      "source": "/uploads/:match*",
+      "destination": "http://atour-najd-api.runasp.net/uploads/:match*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
