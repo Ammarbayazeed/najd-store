@@ -34,7 +34,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
     {/* لوحة السلة المنبثقة من الجانب */}
     <CartSidebar />
     {/* زر التواصل السريع عبر واتساب */}
-    <WhatsAppButton phone="967737776994" />
+    <WhatsAppButton phone="967779455834" />
   </div>
 );
 

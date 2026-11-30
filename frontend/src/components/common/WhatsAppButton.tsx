@@ -6,7 +6,7 @@ interface WhatsAppButtonProps {
 }
 
 export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
-  phone = '967737776994',
+  phone = '967779455834',
   message = 'مرحباً، أود الاستفسار عن عطور نجد',
 }) => {
   const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
